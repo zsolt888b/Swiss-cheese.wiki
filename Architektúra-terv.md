@@ -20,7 +20,7 @@ Szükséges, hogy a rendszert elérhetővé tegyük távolról is.
 
 ![1. ábra](https://github.com/zsolt888b/Swiss-cheese/blob/master/OnlineStore.Assets/Images/UseCase.png)
 
-*Use casek bla bla bla ez itt egy kép, láthatod*
+*                                          1. ábra*
 
 ## Biztonsági követelmények és célok
 
@@ -29,6 +29,8 @@ A funkcionális követelmények nagyvonalakban példát adnak a rendszer működ
 A rendszerrel felhasználó személyek ugyanakkor nem feltétlenül úgy fognak viselkedni, mint amire számítunk, így tehát bizonyos interakciós csatornákra különös tekintettel oda kell figyelnünk, ezeket szaggatott piros vonallal jelezzük az alábbi ábrán:
 
 ![2. ábra](https://github.com/zsolt888b/Swiss-cheese/blob/master/OnlineStore.Assets/Images/Interactions.png)
+
+*                                          2. ábra*
 
 A képáruház rendszer biztonsági követelményeit célszerűnek találtuk a hat, széles körben ismert kategóriába sorolni: CIA és AAA. A kategóriákhoz külön felsoroljuk a besorolható követelményeket:
 
@@ -53,6 +55,8 @@ A biztonsági követelményekkel együtt már szélesebb körben leírtuk a rend
 
 ![3. ábra](https://github.com/zsolt888b/Swiss-cheese/blob/master/OnlineStore.Assets/Images/UserUseCase.png)
 
+*                                          3. ábra*
+
 ## Threat assesment
 
 A threat assement során két dolgot szükséges azonosítani: az egyes asset-eket, valamint az azokat veszélyeztető külső tényezőket. Míg az asset-eket a use-case diagrammok alapján, addig a veszélyeket a STRIDE módszer alapján fogjuk megállapítani.
@@ -73,13 +77,19 @@ A logikai asset-ek meghatározásához az egyes use-case-ek megvalósításához
 
 ![4. ábra](https://github.com/zsolt888b/Swiss-cheese/blob/master/OnlineStore.Assets/Images/Assets1.png)
 
+*                                          4. ábra*
+
 A regisztrált felhasználóknak képesnek kell lenniük bejelentkezni, ezért szükségszerű bevezetni egy authentikációt végző komponenst, amely le tudja kérdezni az adatbázisból a felhasználók adatait, majd ez után eldönti, hogy engedélyezi-e a bejelentkezést. Ezek alapján megállapítható egy új logikai asset, amely a felhasználók adatainak tárolását foglalja magában. Ezt a felépítést a 5-ös ábra szemlélteti:
 
 ![5. ábra](https://github.com/zsolt888b/Swiss-cheese/blob/master/OnlineStore.Assets/Images/Assets2.png)
 
+*                                          5. ábra*
+
 Az eddigieken felül még egy user csoportot tudunk megállapítani, amely az admin. Az admin-nak minden, az eddigi user-ek kapcsán felsorolt jogosultsága megvan, továbbá képes törölni a fájlokat, valamint a felhasználók adatihoz is korlátozott hozzáférése van. Az admi user-el kiegészített felépítményt a 6-os ábra szemlélteti:
 
 ![6. ábra](https://github.com/zsolt888b/Swiss-cheese/blob/master/OnlineStore.Assets/Images/Assets3.png)
+
+*                                          6. ábra*
 
 ## Támadó modell kidolgozása
 
@@ -128,6 +138,8 @@ Az online áruház ezen követelmények ismeretében elkezdhetjük megtervezni. 
 
 ![7. ábra](https://github.com/zsolt888b/Swiss-cheese/blob/master/OnlineStore.Assets/Images/ComponentDiagram.png)
 
+*                                          7. ábra*
+
 ## A rendszer struktúrája
 
 Az online áruház komponensi láthatók a 7. ábrán. A rendszer hat interfészt nyújt a felhasználó számára:
@@ -143,17 +155,23 @@ A felhasználók adatait az adatbázisban tároljuk (felhasználó tábla).  Egy
 
 ![8. ábra](https://github.com/zsolt888b/Swiss-cheese/blob/master/OnlineStore.Assets/Images/UmlSecDiagram.png)
 
-UMLsec segítségével jelenítjük meg az alkalmazásunk biztonsági követelményeit a <diagramszám>. ábrán látható módon. Az alkalmazás szempontjából kritikus fontosságú erőforrások az adatbázis, és a logok, ezért <<critical>> sztereotípiával láttunk el. Az adatbázison tagged value-al jeleztük a kritikus fontosságú aspektusokat. Az adatbázist és naplókat felhasználó komponensek dependenciákon keresztül mutatják függésüket az erőforrásoktól. A dependenciákon szintén sztereotípiákkal jelezzük a felhasználás során biztosítandó biztonsági követelményeket. A felhasználók számára elérhető interfészeken tagged value-k mutatják, hogy az azt megvalósító komponenseknek a rendszer milyen aspektusait kell megvédeniük.
+*                                          8. ábra*
+
+UMLsec segítségével jelenítjük meg az alkalmazásunk biztonsági követelményeit a 8. ábrán látható módon. Az alkalmazás szempontjából kritikus fontosságú erőforrások az adatbázis, és a logok, ezért <<critical>> sztereotípiával láttunk el. Az adatbázison tagged value-al jeleztük a kritikus fontosságú aspektusokat. Az adatbázist és naplókat felhasználó komponensek dependenciákon keresztül mutatják függésüket az erőforrásoktól. A dependenciákon szintén sztereotípiákkal jelezzük a felhasználás során biztosítandó biztonsági követelményeket. A felhasználók számára elérhető interfészeken tagged value-k mutatják, hogy az azt megvalósító komponenseknek a rendszer milyen aspektusait kell megvédeniük.
 
 ## A rendzser viselkedése
 
 A rendszer viselkedésének bemutatása érdekében szekvencia diagrammokat készítünk az use-case diagrammokhoz. Ilyen diagrammok készültek a fájl fel, illetve a letöltéshez.
 
-A felhasználó fájl feltöltés viselkedését a <diagramszám> ábra mutatja be. Először lekérdezi a felhasználó adatait, szerepkörével együtt (csak a felhasználó tölthet fel CAFF fájlt). Miután ez megtörtént ellenőrizzük a feltöltendő fájl formátumát. Ha megfelelő a fájl kiterjesztése (CAFF), akkor elfogadjuk a kérést, különben elutasítjuk. Az auditálás követelmeképpen minden tevékenységet le logolunk. Hasonló módon történik a fájl letöltése, ami látható a 8. ábrán, csak akkor azt vizsgáljuk meg, hogy a felhasználónak van elég pénze az egyenlegén (feltöltött fájlok pénzbe kerülnek). A többi hasonló módon történik, kivéve, hogy az adminisztrátor szerepű felhasználók tudnak csak adatokat módosítani, illetve törölni.
+A felhasználó fájl feltöltés viselkedését a <diagramszám> ábra mutatja be. Először lekérdezi a felhasználó adatait, szerepkörével együtt (csak a felhasználó tölthet fel CAFF fájlt). Miután ez megtörtént ellenőrizzük a feltöltendő fájl formátumát. Ha megfelelő a fájl kiterjesztése (CAFF), akkor elfogadjuk a kérést, különben elutasítjuk. Az auditálás követelmeképpen minden tevékenységet le logolunk. Hasonló módon történik a fájl letöltése, ami látható a 9. ábrán, csak akkor azt vizsgáljuk meg, hogy a felhasználónak van elég pénze az egyenlegén (feltöltött fájlok pénzbe kerülnek). A többi hasonló módon történik, kivéve, hogy az adminisztrátor szerepű felhasználók tudnak csak adatokat módosítani, illetve törölni.
 
-![8. ábra](https://github.com/zsolt888b/Swiss-cheese/blob/master/OnlineStore.Assets/Images/Seq1.png)
+![9. ábra](https://github.com/zsolt888b/Swiss-cheese/blob/master/OnlineStore.Assets/Images/Seq1.png)
 
-![9. ábra](https://github.com/zsolt888b/Swiss-cheese/blob/master/OnlineStore.Assets/Images/Seq2.png)
+*                                          9. ábra*
+
+![10. ábra](https://github.com/zsolt888b/Swiss-cheese/blob/master/OnlineStore.Assets/Images/Seq2.png)
+
+*                                          10. ábra*
 
 # Tesztelés
 
