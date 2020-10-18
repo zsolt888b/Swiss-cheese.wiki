@@ -26,7 +26,7 @@ A funkcionális követelmények nagyvonalakban példát adnak a rendszer működ
 
 A rendszerrel felhasználó személyek ugyanakkor nem feltétlenül úgy fognak viselkedni, mint amire számítunk, így tehát bizonyos interakciós csatornákra különös tekintettel oda kell figyelnünk, ezeket szaggatott piros vonallal jelezzük az alábbi ábrán:
 
--kép
+![2. ábra](https://github.com/zsolt888b/Swiss-cheese/blob/master/OnlineStore.Assets/Images/Interactions.png)
 
 A képáruház rendszer biztonsági követelményeit célszerűnek találtuk a hat, széles körben ismert kategóriába sorolni: CIA és AAA. A kategóriákhoz külön felsoroljuk a besorolható követelményeket:
 
@@ -49,7 +49,7 @@ A képáruház rendszer biztonsági követelményeit célszerűnek találtuk a h
 
 A biztonsági követelményekkel együtt már szélesebb körben leírtuk a rendszert, és hogy milyen rendszerek megvalósítására lesz szükségünk: biztonságos adattárolás, fájl kiszolgáló rendszer, hozzáférés alapú (ide értendő a megvásárlás fogalma is) védelem, naplózás, fiókok menedzselése és moderálási lehetőség.
 
--kép
+![3. ábra](https://github.com/zsolt888b/Swiss-cheese/blob/master/OnlineStore.Assets/Images/UserUseCase.png)
 
 ## Threat assesment
 
@@ -69,15 +69,15 @@ Mindenféleképpen szükség lesz fizikai assetek-re, nevezetesen olyan hardver 
 
 A logikai asset-ek meghatározásához az egyes use-case-ek megvalósításához szükséges folyamatokat kell figyelembe venni. Az egyes felhasználók számára szükséges a távoli elérés biztosítása amelyet böngészőn keresztül lesznek képesek elérni. Alapvetően regisztráció nélkül is jogosultságuk lesz a webszerveren találtható képek megtekintésére (keresésére), azonban azok letöltése, feltöltése csak bejelentkezés után lehetséges. Éppen ezért szükség lesz egy olyan komponensre, amely azért felelős, hogy csak olyan felhasználóknak engedélyezzen fel- illetve letöltést, amely felhasználók be vannak jelentkezve. Ez megfelel egy logikai asset-nek. Ez a funkcionalitás a fájl kezelőben lesz implementálva. A nem regisztrált felhasználókat tartalmazó struktúra az 4-es ábrán látható:
 
--kép
+![4. ábra](https://github.com/zsolt888b/Swiss-cheese/blob/master/OnlineStore.Assets/Images/Assets1.png)
 
 A regisztrált felhasználóknak képesnek kell lenniük bejelentkezni, ezért szükségszerű bevezetni egy authentikációt végző komponenst, amely le tudja kérdezni az adatbázisból a felhasználók adatait, majd ez után eldönti, hogy engedélyezi-e a bejelentkezést. Ezek alapján megállapítható egy új logikai asset, amely a felhasználók adatainak tárolását foglalja magában. Ezt a felépítést a 5-ös ábra szemlélteti:
 
--kép
+![5. ábra](https://github.com/zsolt888b/Swiss-cheese/blob/master/OnlineStore.Assets/Images/Assets2.png)
 
 Az eddigieken felül még egy user csoportot tudunk megállapítani, amely az admin. Az admin-nak minden, az eddigi user-ek kapcsán felsorolt jogosultsága megvan, továbbá képes törölni a fájlokat, valamint a felhasználók adatihoz is korlátozott hozzáférése van. Az admi user-el kiegészített felépítményt a 6-os ábra szemlélteti:
 
--kép
+![6. ábra](https://github.com/zsolt888b/Swiss-cheese/blob/master/OnlineStore.Assets/Images/Assets3.png)
 
 ## Támadó modell kidolgozása
 
@@ -124,11 +124,11 @@ Az adminisztrátorok tevékenységét nem korlátozza semmiféle biztonsági kö
 
 Az online áruház ezen követelmények ismeretében elkezdhetjük megtervezni. A rendszer struktúráját komponens diagram segítségével, míg a viselkedését szekvencia diagrammok segítségével vizualizáljuk. 
 
--kép
+![7. ábra](https://github.com/zsolt888b/Swiss-cheese/blob/master/OnlineStore.Assets/Images/ComponentDiagram.png)
 
 ## A rendszer struktúrája
 
-Az online áruház komponensi láthatók a <diagramszám>. ábrán. A rendszer hat interfészt nyújt a felhasználó számára:
+Az online áruház komponensi láthatók a 7. ábrán. A rendszer hat interfészt nyújt a felhasználó számára:
 
 * Regisztráció: Ezene az interfészen tud a felhasználó be regisztrálni, hogy az alkalmazást tudja használni.
 * Bejelentkezés: A felhasználó ezen az interfészen tud belépni az alkalmazásba.
@@ -139,7 +139,7 @@ Az online áruház komponensi láthatók a <diagramszám>. ábrán. A rendszer h
 
 A felhasználók adatait az adatbázisban tároljuk (felhasználó tábla).  Egy komponens segítségével fogjuk kezelni a felhasználókat (regisztráció, belépés, kilépés, szerepkör lekérdezése). A fájlokat is adatbázisba tároljuk (felhasználókkal együtt) és szintúgy egy saját komponense lesz, amivel ezt kezeljük. A felhasználó azonosítóját szükség van, hogy le, illetve fel tudjon tölteni, kommentelni, ezért átadjuk azt is az alkalmazás kezelőnek (tudnunk kell hogy például ki töltötte fel a fájlt, stb.). Szintúgy szükség van a felhasználó jogára, hogy eltudjuk dönteni, hogy egyes felhasználóknak mire van engedélyük (például a sima felhasználó nem törölhet fájlt). Továbbá naplózzuk az elvégzett tevékenységeket, azaz bejelentkezéseket, feltöltést, letöltést stb.
 
--kép
+![8. ábra](https://github.com/zsolt888b/Swiss-cheese/blob/master/OnlineStore.Assets/Images/UmlSecDiagram.png)
 
 UMLsec segítségével jelenítjük meg az alkalmazásunk biztonsági követelményeit a <diagramszám>. ábrán látható módon. Az alkalmazás szempontjából kritikus fontosságú erőforrások az adatbázis, és a logok, ezért <<critical>> sztereotípiával láttunk el. Az adatbázison tagged value-al jeleztük a kritikus fontosságú aspektusokat. Az adatbázist és naplókat felhasználó komponensek dependenciákon keresztül mutatják függésüket az erőforrásoktól. A dependenciákon szintén sztereotípiákkal jelezzük a felhasználás során biztosítandó biztonsági követelményeket. A felhasználók számára elérhető interfészeken tagged value-k mutatják, hogy az azt megvalósító komponenseknek a rendszer milyen aspektusait kell megvédeniük.
 
@@ -147,11 +147,11 @@ UMLsec segítségével jelenítjük meg az alkalmazásunk biztonsági követelm�
 
 A rendszer viselkedésének bemutatása érdekében szekvencia diagrammokat készítünk az use-case diagrammokhoz. Ilyen diagrammok készültek a fájl fel, illetve a letöltéshez.
 
-A felhasználó fájl feltöltés viselkedését a <diagramszám> ábra mutatja be. Először lekérdezi a felhasználó adatait, szerepkörével együtt (csak a felhasználó tölthet fel CAFF fájlt). Miután ez megtörtént ellenőrizzük a feltöltendő fájl formátumát. Ha megfelelő a fájl kiterjesztése (CAFF), akkor elfogadjuk a kérést, különben elutasítjuk. Az auditálás követelmeképpen minden tevékenységet le logolunk. Hasonló módon történik a fájl letöltése, ami látható a <diagramszám>-on, csak akkor azt vizsgáljuk meg, hogy a felhasználónak van elég pénze az egyenlegén (feltöltött fájlok pénzbe kerülnek). A többi hasonló módon történik, kivéve, hogy az adminisztrátor szerepű felhasználók tudnak csak adatokat módosítani, illetve törölni.
+A felhasználó fájl feltöltés viselkedését a <diagramszám> ábra mutatja be. Először lekérdezi a felhasználó adatait, szerepkörével együtt (csak a felhasználó tölthet fel CAFF fájlt). Miután ez megtörtént ellenőrizzük a feltöltendő fájl formátumát. Ha megfelelő a fájl kiterjesztése (CAFF), akkor elfogadjuk a kérést, különben elutasítjuk. Az auditálás követelmeképpen minden tevékenységet le logolunk. Hasonló módon történik a fájl letöltése, ami látható a 8. ábrán, csak akkor azt vizsgáljuk meg, hogy a felhasználónak van elég pénze az egyenlegén (feltöltött fájlok pénzbe kerülnek). A többi hasonló módon történik, kivéve, hogy az adminisztrátor szerepű felhasználók tudnak csak adatokat módosítani, illetve törölni.
 
--kép
+![8. ábra](https://github.com/zsolt888b/Swiss-cheese/blob/master/OnlineStore.Assets/Images/Seq1.png)
 
--kép
+![9. ábra](https://github.com/zsolt888b/Swiss-cheese/blob/master/OnlineStore.Assets/Images/Seq2.png)
 
 # Tesztelés
 
