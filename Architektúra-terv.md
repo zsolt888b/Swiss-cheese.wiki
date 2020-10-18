@@ -20,7 +20,7 @@ Szükséges, hogy a rendszert elérhetővé tegyük távolról is.
 
 ![1. ábra](https://github.com/zsolt888b/Swiss-cheese/blob/master/OnlineStore.Assets/Images/UseCase.png)
 
-*                                          1. ábra*
+*1. ábra*
 
 ## Biztonsági követelmények és célok
 
@@ -30,7 +30,7 @@ A rendszerrel felhasználó személyek ugyanakkor nem feltétlenül úgy fognak 
 
 ![2. ábra](https://github.com/zsolt888b/Swiss-cheese/blob/master/OnlineStore.Assets/Images/Interactions.png)
 
-*                                          2. ábra*
+*2. ábra*
 
 A képáruház rendszer biztonsági követelményeit célszerűnek találtuk a hat, széles körben ismert kategóriába sorolni: CIA és AAA. A kategóriákhoz külön felsoroljuk a besorolható követelményeket:
 
@@ -55,7 +55,7 @@ A biztonsági követelményekkel együtt már szélesebb körben leírtuk a rend
 
 ![3. ábra](https://github.com/zsolt888b/Swiss-cheese/blob/master/OnlineStore.Assets/Images/UserUseCase.png)
 
-*                                          3. ábra*
+*3. ábra*
 
 ## Threat assesment
 
@@ -77,19 +77,19 @@ A logikai asset-ek meghatározásához az egyes use-case-ek megvalósításához
 
 ![4. ábra](https://github.com/zsolt888b/Swiss-cheese/blob/master/OnlineStore.Assets/Images/Assets1.png)
 
-*                                          4. ábra*
+*4. ábra*
 
 A regisztrált felhasználóknak képesnek kell lenniük bejelentkezni, ezért szükségszerű bevezetni egy authentikációt végző komponenst, amely le tudja kérdezni az adatbázisból a felhasználók adatait, majd ez után eldönti, hogy engedélyezi-e a bejelentkezést. Ezek alapján megállapítható egy új logikai asset, amely a felhasználók adatainak tárolását foglalja magában. Ezt a felépítést a 5-ös ábra szemlélteti:
 
 ![5. ábra](https://github.com/zsolt888b/Swiss-cheese/blob/master/OnlineStore.Assets/Images/Assets2.png)
 
-*                                          5. ábra*
+*5. ábra*
 
 Az eddigieken felül még egy user csoportot tudunk megállapítani, amely az admin. Az admin-nak minden, az eddigi user-ek kapcsán felsorolt jogosultsága megvan, továbbá képes törölni a fájlokat, valamint a felhasználók adatihoz is korlátozott hozzáférése van. Az admi user-el kiegészített felépítményt a 6-os ábra szemlélteti:
 
 ![6. ábra](https://github.com/zsolt888b/Swiss-cheese/blob/master/OnlineStore.Assets/Images/Assets3.png)
 
-*                                          6. ábra*
+*6. ábra*
 
 ## Támadó modell kidolgozása
 
@@ -138,7 +138,7 @@ Az online áruház ezen követelmények ismeretében elkezdhetjük megtervezni. 
 
 ![7. ábra](https://github.com/zsolt888b/Swiss-cheese/blob/master/OnlineStore.Assets/Images/ComponentDiagram.png)
 
-*                                          7. ábra*
+*7. ábra*
 
 ## A rendszer struktúrája
 
@@ -155,7 +155,7 @@ A felhasználók adatait az adatbázisban tároljuk (felhasználó tábla).  Egy
 
 ![8. ábra](https://github.com/zsolt888b/Swiss-cheese/blob/master/OnlineStore.Assets/Images/UmlSecDiagram.png)
 
-*                                          8. ábra*
+*8. ábra*
 
 UMLsec segítségével jelenítjük meg az alkalmazásunk biztonsági követelményeit a 8. ábrán látható módon. Az alkalmazás szempontjából kritikus fontosságú erőforrások az adatbázis, és a logok, ezért <<critical>> sztereotípiával láttunk el. Az adatbázison tagged value-al jeleztük a kritikus fontosságú aspektusokat. Az adatbázist és naplókat felhasználó komponensek dependenciákon keresztül mutatják függésüket az erőforrásoktól. A dependenciákon szintén sztereotípiákkal jelezzük a felhasználás során biztosítandó biztonsági követelményeket. A felhasználók számára elérhető interfészeken tagged value-k mutatják, hogy az azt megvalósító komponenseknek a rendszer milyen aspektusait kell megvédeniük.
 
@@ -167,11 +167,11 @@ A felhasználó fájl feltöltés viselkedését a <diagramszám> ábra mutatja 
 
 ![9. ábra](https://github.com/zsolt888b/Swiss-cheese/blob/master/OnlineStore.Assets/Images/Seq1.png)
 
-*                                          9. ábra*
+*9. ábra*
 
 ![10. ábra](https://github.com/zsolt888b/Swiss-cheese/blob/master/OnlineStore.Assets/Images/Seq2.png)
 
-*                                          10. ábra*
+*10. ábra*
 
 # Tesztelés
 
