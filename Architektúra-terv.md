@@ -122,6 +122,65 @@ Az adminisztrátorok tevékenységét nem korlátozza semmiféle biztonsági kö
 
 # Architektúra tervek
 
+Az online áruház ezen követelmények ismeretében elkezdhetjük megtervezni. A rendszer struktúráját komponens diagram segítségével, míg a viselkedését szekvencia diagrammok segítségével vizualizáljuk. 
+
+-kép
+
+## A rendszer struktúrája
+
+Az online áruház komponensi láthatók a <diagramszám>. ábrán. A rendszer hat interfészt nyújt a felhasználó számára:
+
+* Regisztráció: Ezene az interfészen tud a felhasználó be regisztrálni, hogy az alkalmazást tudja használni.
+* Bejelentkezés: A felhasználó ezen az interfészen tud belépni az alkalmazásba.
+* Felhasználói adat módosítás: Itt tudja a felhasználó a saját adatait módosítani.
+* Fájl feltöltés: Ezen az interfészen tud a felhasználó új fájlt feltölteni.
+* Kommentelés: A felhasználó ezen az interfészen tud a kiválasztott fájlra megjegyzést hozzáfűzni. Adminisztrátor törölhet nem megfelelő kommenteket.
+* Fájl kezelés, keresés, letöltés, törlés: Ezen az interfészen tudnak a felhasználók a fájlok között keresni(szűrni), letölteni. Adminisztrátor még törölni, módosítani is tud.
+
+A felhasználók adatait az adatbázisban tároljuk (felhasználó tábla).  Egy komponens segítségével fogjuk kezelni a felhasználókat (regisztráció, belépés, kilépés, szerepkör lekérdezése). A fájlokat is adatbázisba tároljuk (felhasználókkal együtt) és szintúgy egy saját komponense lesz, amivel ezt kezeljük. A felhasználó azonosítóját szükség van, hogy le, illetve fel tudjon tölteni, kommentelni, ezért átadjuk azt is az alkalmazás kezelőnek (tudnunk kell hogy például ki töltötte fel a fájlt, stb.). Szintúgy szükség van a felhasználó jogára, hogy eltudjuk dönteni, hogy egyes felhasználóknak mire van engedélyük (például a sima felhasználó nem törölhet fájlt). Továbbá naplózzuk az elvégzett tevékenységeket, azaz bejelentkezéseket, feltöltést, letöltést stb.
+
+-kép
+
+UMLsec segítségével jelenítjük meg az alkalmazásunk biztonsági követelményeit a <diagramszám>. ábrán látható módon. Az alkalmazás szempontjából kritikus fontosságú erőforrások az adatbázis, és a logok, ezért <<critical>> sztereotípiával láttunk el. A felhasználó adatbázis és a fájl adatbázist tagged value-al jeleztük a kritikus fontosságú aspektusokat. Az adatbázisokat és naplókat felhasználó komponensek dependenciákon keresztül mutatják függésüket az erőforrásoktól. A dependenciákon szintén sztereotípiákkal jelezzük a felhasználás során biztosítandó biztonsági követelményeket. A felhasználók számára elérhető interfészeken tagged value-k mutatják, hogy az azt megvalósító komponenseknek a rendszer milyen aspektusait kell megvédeniük.
+
+## A rendzser viselkedése
+
+A rendszer viselkedésének bemutatása érdekében szekvencia diagrammokat készítünk az use-case diagrammokhoz. Ilyen diagrammok készültek a fájl fel, illetve a letöltéshez.
+
+A felhasználó fájl feltöltés viselkedését a <diagramszám> ábra mutatja be. Először lekérdezi a felhasználó adatait, szerepkörével együtt (csak a felhasználó tölthet fel CAFF fájlt). Miután ez megtörtént ellenőrizzük a feltöltendő fájl formátumát. Ha megfelelő a fájl kiterjesztése (CAFF), akkor elfogadjuk a kérést, különben elutasítjuk. Az auditálás követelmeképpen minden tevékenységet le logolunk. Hasonló módon történik a fájl letöltése, ami látható a <diagramszám>-on, csak akkor azt vizsgáljuk meg, hogy a felhasználónak van elég pénze az egyenlegén (feltöltött fájlok pénzbe kerülnek). A többi hasonló módon történik, kivéve, hogy az adminisztrátor szerepű felhasználók tudnak csak adatokat módosítani, illetve törölni.
+
+-kép
+
+-kép
+
+# Tesztelés
+
+## Natív komponens tesztelése
+
+A weboldal natív komponense, a CAFF feldolgozó program C nyelven kerül implementálásra.
+
+A C nyelv legtöbb ismert sebezhetősége memória kezeléssel kapcsolatos, ugyanis a memória kezelés teljes egészében a fejlesztőkre van bízva. A komponens tesztelése során a helyes memória tesztelésén lesz a hangsúly. A program működését valid és invalid CAFF fájlok esetén is teszteljük.
+
+Valid CAFF fájl esetén a tesztelés célja az esetleges memória szivárgások észlelése, a tesztelés valgrind valamint gdb programokkal történik.
+
+Mivel CAFF fájlokat feltölthetnek a user-ek, ezért szükséges ellenőrizni, hogy hogyan reagál a program különböző invalid CAFF fájlokra. Egy invalid fájl lehet hiányos (hiányzó header data frame) vagy tartalmazhat helytelen dataframe hosszúságot. Amennyiben dinamikusan foglalunk memóriát a data frame megadott hosszúsága alapján, egy rosszul megadott data frame hosszúság kihasználható a szoftver támadására. A tesztelés során különböző módokon invalid CAFF fájlok hatását vizsgáljuk a komponensre. Először csak “szemmel” megnézzük, hogy elcrashel-e tőle a komponens, ezután az előzőek példájára valgrind valamint gdb programmal vizsgáljuk az esetleges memória szivárgásokat.
+
+## Web Api teszt
+
+### Sebezhetőségi pontok vizsgálata
+
+Fejlesztés közben aktívan fogjuk a program sebezhetőségi pontjait vizsgálni. Ilyen pontok lehetnek a következők:
+
+* Adatbázis elleni támadás (SQL injekció)
+* Scriptelés (XSS)
+* Másnak való megszemélyesítés, munkamenet lopás (XSRF)
+
+Ehhez különböző programok lesznek felhasználva, hogy felismerjük ezeket, illetve megfelelő védelmet alakítsunk ki ellenük (például Arachni).
+
+### Unit teszt
+
+A sebezhetőségi pontok vizsgálatán kívül, hogy a program mind e-mellett rendesen is működjen egység teszteket fogunk készíteni minden egyes komponenshez a web szerveren. A felhasznált keretrendszer xUnit keretrendszer. A teszt adatokat egy ideiglenes memóriában tárolt adatbázison fogjuk tesztelni. Továbbá, hogy élőben is lássuk a metódusok műveletét (használaton kívül), különböző programok segítségével tesztelhetjük saját adatokkal, ahol láthatjuk majd hogy a szerver mit válaszolt a kérésinkre (ilyen programok például a swagger, postman, stb.)
+
 
 
 
