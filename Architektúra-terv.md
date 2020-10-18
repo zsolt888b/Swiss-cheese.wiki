@@ -179,7 +179,7 @@ Ehhez különböző programok lesznek felhasználva, hogy felismerjük ezeket, i
 
 ### Unit teszt
 
-A sebezhetőségi pontok vizsgálatán kívül, hogy a program mind e-mellett rendesen is működjön egység teszteket fogunk készíteni minden egyes komponenshez a web szerveren. A felhasznált keretrendszer xUnit keretrendszer. A teszt adatokat egy ideiglenes memóriában tárolt adatbázison fogjuk tesztelni. Továbbá, hogy élőben is lássuk a metódusok műveletét (használaton kívül), különböző programok segítségével tesztelhetjük saját adatokkal, ahol láthatjuk majd hogy a szerver mit válaszolt a kérésinkre (ilyen programok például a swagger, postman, stb.)
+A sebezhetőségi pontok vizsgálatán kívül, hogy a program mind e-mellett rendesen is működjön egység teszteket fogunk készíteni minden egyes komponenshez a web szerveren. A felhasznált keretrendszer xUnit keretrendszer. A teszt adatokat egy ideiglenes memóriában tárolt adatbázison fogjuk tesztelni. Továbbá, hogy élőben is lássuk a metódusok műveletét (használaton kívül), különböző programok segítségével tesztelhetjük saját adatokkal, ahol láthatjuk majd, hogy a szerver mit válaszolt a kérésinkre (ilyen programok például a swagger, postman, stb.)
 
 
 
