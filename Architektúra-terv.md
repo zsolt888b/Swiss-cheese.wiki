@@ -18,7 +18,7 @@ R2.	 Az adminisztrátor törölhet képeket és módosíthat adatokat
 
 Szükséges, hogy a rendszert elérhetővé tegyük távolról is.
 
--kép
+![1. ábra](https://github.com/zsolt888b/Swiss-cheese/blob/master/OnlineStore.Assets/Images/UseCase.png)
 
 ## Biztonsági követelmények és célok
 
