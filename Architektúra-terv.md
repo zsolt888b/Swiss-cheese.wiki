@@ -141,7 +141,7 @@ A felhasználók adatait az adatbázisban tároljuk (felhasználó tábla).  Egy
 
 -kép
 
-UMLsec segítségével jelenítjük meg az alkalmazásunk biztonsági követelményeit a <diagramszám>. ábrán látható módon. Az alkalmazás szempontjából kritikus fontosságú erőforrások az adatbázis, és a logok, ezért <<critical>> sztereotípiával láttunk el. A felhasználó adatbázis és a fájl adatbázist tagged value-al jeleztük a kritikus fontosságú aspektusokat. Az adatbázisokat és naplókat felhasználó komponensek dependenciákon keresztül mutatják függésüket az erőforrásoktól. A dependenciákon szintén sztereotípiákkal jelezzük a felhasználás során biztosítandó biztonsági követelményeket. A felhasználók számára elérhető interfészeken tagged value-k mutatják, hogy az azt megvalósító komponenseknek a rendszer milyen aspektusait kell megvédeniük.
+UMLsec segítségével jelenítjük meg az alkalmazásunk biztonsági követelményeit a <diagramszám>. ábrán látható módon. Az alkalmazás szempontjából kritikus fontosságú erőforrások az adatbázis, és a logok, ezért <<critical>> sztereotípiával láttunk el. Az adatbázison tagged value-al jeleztük a kritikus fontosságú aspektusokat. Az adatbázist és naplókat felhasználó komponensek dependenciákon keresztül mutatják függésüket az erőforrásoktól. A dependenciákon szintén sztereotípiákkal jelezzük a felhasználás során biztosítandó biztonsági követelményeket. A felhasználók számára elérhető interfészeken tagged value-k mutatják, hogy az azt megvalósító komponenseknek a rendszer milyen aspektusait kell megvédeniük.
 
 ## A rendzser viselkedése
 
