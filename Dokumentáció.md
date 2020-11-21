@@ -32,3 +32,42 @@ A startup osztállyal írjuk le az alkalmazás szerkezetét. Ez tartalmazza az a
 * trainsient
 
 A Configure metódusban adjuk meg a „middleware” csővezetékeket, melyek a http kérések feldolgozására futnak le. Ezeken a csöveken a http kérések végig haladnak, valamelyik middleware előállítja a választ, majd azt visszaküldi a csővezetéken.
+
+# Program rétegei
+
+A program n-rétegi architektúrában lett elkézítve:
+
+* DAL: Data Access Layer
+* Core
+* BLL: Business Logic Layer
+* Controller
+* View
+
+## Data Access Layer
+
+Az adatokat MSSQL adatbázisban tároljuk. Adatelérés az Entity Framework Core lett felhasználva. Code First mappelési módszert használtunk.
+Ez a rész található meg project „OnlineStore.DAL” -részében.
+
+A következő táblák(entitások) lettek megvalósítva (és pár fontosabb oszlop kiemelve):
+
+* User
+   * Id (string)
+   * Username
+   * Password
+   * Money
+* File
+   * Id (int)
+   * Content (byte[])
+   * Filename
+   * Thumbnail (byte[])
+   * Price
+* Comment
+   * Id (int)
+   * Text
+   * UploadTime (DateTime)
+
+Továbbá a user az IdentityUser-ből származik le, onnan örökölte a fontosabb property-it (username, password, role stb).
+
+Adatbázis séme EntityFramework segítségével valósult meg. A kontextus az OnlineStoreDbContext, IdentityContext-ből származik. Ez be lett adva a Startup osztálbyan, és be lett állítva hogy SQL szervert használjon (szerver a lokális gépen található, elérési uta megtalálható az appsetting.json -ben).
+
+A migráció mappában nyomon lehet követne az adatbázis sémaváltozásait.
