@@ -178,3 +178,137 @@ Az autentikáció JWT-el lett megvalósítva, ez a JSON Web Token. Ez egy nyílt
 Be lett állítva, hogy ezt használja, ez megtalálható Startup osztályban. A generálása le van írva a „GenerateJwtToken” metódusban. 
 Ez igazából létrehoz egy tokent a belépő felhasználónak, a token-hez hozzáadja a szerepkörét, illetve aláírja, el titkosítja. Ezt a token-t fogjuk elraktározni a felhasználónak miután belépett.
 Ha bármilyen változtatás esik erre a token-re, amit nem a szerver intézett, akkor a token-t el fogja utasítani.
+
+### Logolás
+
+Minden főbb tevékenységet logolunk információként, illetve maga a szerver konzolját is, azaz bármilyen hiba lép fel, azt láthatjuk majd a logok között. 
+A logok megtalálhatóak a Logs mappában. Minden nap létrehoz egy új logfájlt az adott dátummal. 
+
+### Hibakezelés
+
+Minden egyes hiba, ami fellép a program működése közben jelezzük a kliensnek. Itt a hibák inkább olyan jellegűek, ami tényleges információval szolgál a felhasználóknak. 
+Például, hogy nem érheti el az adott műveletet mert incs meg a szerepköre, rossz adattokkal akar belépni az alkalmazásba, nincs elég pénze hogy letöltsön egy fájlt stb.
+
+Ezeket egy middleware segítségével küldjük a kliensnek. Megvalósítása megtalálható a ExceptionhandlingMiddleware osztályban. 
+Ez igazából elkapja minden egyes hibát majd átalakítja és elküldi a kliensnek JSON-ként.
+
+## Vezérlő réteg
+
+RESTfull alkalmazásként készült el a program az ASP.NET Core nak köszönhetően.
+
+Megszorítások:
+* egységes interface
+* szerver-kilens modell
+* állapotmentesség
+* gyorsítótárazhatóság
+* réteges felépítés
+* kiegészíthetőség (opcionális)
+
+Http utasításokat használ fel a klienssel, azaz GET, POST, PUT, DELETE. Továbbá az adatokan JSON-ként továbbítja.  A
+ lekéréseket, műveleteket az alkalmazáskontrollerei fogják kiszolgálni, felügyelni.
+ 
+Két vezérlő lett megvalósítva, egy a felhasználók kezelésére, illetve egy a fájlok kezelésére. 
+Mind a kettő a korábban leírt szolgáltatásokat használja fel. Mindegyik metóduson szerepel attribútumként hogy milyen utasítás (Get,Post…), illetve hogy ki érheti el. 
+Ha nincs az Authorize attribútum fölötte akkor bárki, ha van akkor csak belépett felhasználó, továbbá ezt is lehet szűrni a szerepek megadásával.
+
+## Prezentációs réteg
+
+Ezt a réteget Angular-ban valósítottuk meg. Ez egy TypeSript alapú nyelv, nyílt forráskódú. 
+Felhasznál továbbá még HTML-t és SCSS-t is. Ez megtalálható a Api project Client mappájában.
+
+
+### App modul
+
+Ez a kliens gyökér modulja, ami biztosítja az alkalmazás indító mechanizmusát. Magába foglalja még a funkcionális modulokat is, ez által fel tudja használni a program. 
+Továbba még tartalmaz egy AppComponent-et, mely a többi komponens hierarchiáját kapcsolja össze a dokumentum objektum modellel. 
+Minden ilyen komponens meghatároz egy osztályt, amely tartalmazza a logikját (.ts), egy HTMl sablont (.html), és egy stílus osztályt (.scss). Az AppRouting egy különleges komponens, itt lettek definiálva a komponensek elérési útjai.
+
+### Http Interceptor
+
+Ezek olyan komponensek, melyek elkapják a kimenő kéréseket, és mielőtt továbbítanak, átalakítják a kívánt formára. 
+Egy ilyen a TokenInterceptor, ami minden egyes kimenő kérésre, ha be van lépve a felhasználó, hozzá teszi a JWT-jét, ezáltal tudja majd magát autentikálni a szervere. 
+A másik az ErrorInterceptor, ez elkap minden egyes hibát, és megjeleníti a felületen.
+
+### Guard
+Olyan speciális komponensek, melyeknek az a feladata, hogy ellenőrzi a dolgok meglétét. 
+A mi esetünkben két darab ilyen lett megvalósítva, az AuthGuard és a NotAuthGuard, mind a kettőnek a CanActivate metódusát hívja meg ami ellenőrizni, hogy van, illetve nincs JWT-je a felhasználónak, 
+és ez alapján engedi/nem engedi tovább a felhasználót.
+
+### App generator
+
+Ebben az osztályban található meg az összes kontroller metódusai, azaz szolgáltatásai, 
+amit http protokol segítségével kérünk le a szervertől. Ezeket egy úgynevezett „Nswag” segítségével generáltuk le, 
+ami a Szerverünk kontrollerei alapján legenerálta nekünk a szolgáltatásokat, osztályokat.
+
+### Általános komponensek
+
+A komponensek létrejöttekor befecskendezzük a korábban leírt szolgáltatásokat, majd ezeket fogjuk meghívni. 
+HTML oldal segítségével jelenítjük meg a beviteli mezőket, illetve a kapott adatokat.
+
+Ezek a komponensek a következők:
+* Register:
+   * regisztráció
+* Login: 
+   * bejelentkezés
+* Home
+   * fájlok megjelenítése táblázatban
+   * lehet névre szűrni
+   * adminok tudnak itt törölni
+   * részletes nézetre navigálni
+* File details:
+   * a fájlnak a kommentjeit lehet megtekinteni
+   * lehet kommentelni
+   * admin tud kommentet „moderálni”
+* Uplaod:
+   * fájlok feltöltésére szerepel
+* Profile:
+   * saját adatok megtekintése
+   * feltöltött fájlokat megjeleníteni
+* Users:
+   * felhasználókat listázza ki
+   * csak admin érheti el
+   * lehet adatokon változtatni (nem sensitive adatokon)
+
+# Védelem
+
+## SQL injekció
+
+Egy támadó rá akarja venni az adatbázist, hogy olyan kérést futtasson le, amely nem engedélyezett, ezáltal adatokat tud lopni, törölni.
+Az egész szerver LinQ-t használ, ezért nem fogad el semmilyen szöveg alapú lekérdezést.
+
+## XSS támadás
+
+Cross-site scripting lehetővé teszi, hogy rossz indulatú kódot adjanak be a webszerverünkre. 
+Ennek segítségével felhasználó adatokat lophatnak, vagy kiadhatják magukat másnak. Mivel Angular-t használtunk, ami szisztematikusan blokkolja, minden beadott adatot alapértelmezetten nem megbízhatóként kezel. 
+Ezért kiszűri és megtisztítja a nem megbízható elemeket. 
+
+## XSRF
+
+Cross-site request forgery, a webhelyek közötti kérelmek hamisítását jelenti, azaz egy rossz indulatú webhely befolyásolja a használt böngészőt. 
+Ez kihasználja a felhasználó korábbi munkamenetét a támadáshoz. Mivel a programunk JWT token-t használ autentiációként, amit a local storage-ben helyeztünk el. 
+Ezt minden egyes kérésnél elküldjük, tehát nem tudják átvenni a böngészőnk felett az irányítást.
+
+# Tesztelés
+
+## Szerver teszt
+
+A programunk teszteléséhet unit teszteket készítettünk. Ezeket az xUnit keretrendszer segítségével valósítottuk meg. 
+A teszteléshez létrehoztunk egy ideiglenes adatbázist a memóriában. Felvettünk egy alap felhasználót és leteszteltük a fontosabb metódusait a programunknak. „TestServiceBase” a kiindulási osztályunk, 
+ezt használtuk fel a tesztekhez. Az „AccessMock” segítségével mockoltuk a felhasználó elérést. 
+
+Másik módja volt a tesztelésnek az úgynevezett „Swagger”, ennek segítségével láthatjuk, tesztelhetjük a programunk végpontjait. 
+Minden kérést lehet tesztelni. Láthatjuk az összes bemeneti modelt, illetve, hogy milyen választ kapunk a kéréseinkre. 
+Továbbá használtunk Fiddler-t, illetve Postman-t ezek mind hasonlítanak a Swagger-hez.
+
+# Elindítás
+
+A program szerver oldalát Visual Studio 2019-segítségével tudjuk megcsinálni. 
+IIS Express-t elindítjuk az Api projectünkön. Ekkor a szerver elindul, és létrehoz az adatbázisban egy Admin felhasználót. 
+A felhasználó neve Adminuser, jelszava Adminuser123.
+
+A klienst a Client mappába kell navigálni az Api projecten belül. 
+A Src mappán belül, hogy elinduljon be kell írni parancssorra, hogy „ng serve”. 
+Első indításkor „npm i” hogy a csomagokat telepítsük fel a klienshez.
+
+Ezek után az IIS által elindított honlapon láthatjuk a programunkat, 
+illetve a localhost:44300-as oldalon.
