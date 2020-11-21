@@ -71,3 +71,110 @@ Továbbá a user az IdentityUser-ből származik le, onnan örökölte a fontosa
 Adatbázis séme EntityFramework segítségével valósult meg. A kontextus az OnlineStoreDbContext, IdentityContext-ből származik. Ez be lett adva a Startup osztálbyan, és be lett állítva hogy SQL szervert használjon (szerver a lokális gépen található, elérési uta megtalálható az appsetting.json -ben).
 
 A migráció mappában nyomon lehet követne az adatbázis sémaváltozásait.
+
+## Core
+
+Ebben a rétegben semmilyen logika nem valósult meg, csak a felhasznált adat modellek.
+
+Három főbb dologra lehet lebontani:
+* File (file-okkal kapcsolatos modellek)
+   * CommentModel
+   * FileModel
+   * FileSearchModel
+   * NewCommentModel
+   * UploadModel
+* Options (beállítások eléréséhez segítő modellek)
+   * JwtOptions
+* User (felhasználó kezeléshez segítőmodellek)
+   * LoginModel
+   * RegistrationModel
+   * UserModel
+
+## Business Logic Layer
+
+A BLL (Buisness Logic Layer) réteg fele megvalósításáért, mely meghatározza az adatok tárolásának, létrehozásának, módosításának, lekérdezésének a módját.
+
+### Mappelés
+
+Fel lett használva egy úgynevezett automapper, ami objectum-objectum leképező könyvtér. Ezek a mi entitásainkat átalakítják a Core-ban leírt modellekre, DTO-kra. Ez megtalálható a Mapper könyvtárban.
+
+Háromappelés lett megvalósítva:
+* File -> FileModel
+* User -> UserModel
+* Comment -> CommentModel
+
+Új entitás (pl. felhasználó) létrehozásnál nem bízzuk az automapperre, hanem kézzel hozzuk létre őket.
+
+### Felhasználó elérése
+
+Létre lett hozva egy saját osztály, a UserAcces, mellyel a belépett felhasználót tudjuk elérni a http kontextuson keresztül. Mivel Identity-t használtunk ezért a UserManager beépített osztály segítségével szedjük ki és adjuk vissza a belépett felhasználót. A metódus, amivel ez elérhető: GetUser.
+
+### Kiterjesztési eljárások
+
+Ezek arra lettek létrehozva, hogy a már meglévő típusokhoz új metódusokat hozzunk létre. Ezek tisztán statikusak. Extensions mappában találhatók.
+
+Két darab lett megvalósítva:
+
+* ToByteArrayAsync: A feltöltött fájl egy byte tömbé alakítja
+* IEnumerableExtension: A Where feltételt kibővíti egy előfeltétellel
+
+### Szolgáltatás
+
+A szolgáltatásokat a controllerek fogják felhasználni. Ezek alapvető műveleteket biztosítanak. CRUD műveleteket (Creat, read, Update, Delete).
+
+Két szolgáltatás lett megvalósítva, melyek felhasználják a korábban megemlített komponenseket (UserAccess, Mapping, Extensions). Illetve az Identity-t is felhaználja, a UserManager, RoleManager, SIgnInManager-t. 
+
+### Felhasználó kezelő komponens
+
+UserService osztály a megvalósítása, igazából ez felel a felhasználók kezeléséhez.
+
+A következő metódusokból áll:
+* Task Register(RegistrationModel model)
+   * be regisztrálja a modelben megadott felhasznált
+   * általános szerepet kap (User)
+   * a kódot hash függvény segítségével menti
+* Task<string> Login(LoginModel model)
+   * a modelben megadott felhasználót belépteti
+   * visszaad egy stringet, ez a felhasználó JWT token-je
+* Task Logout()
+   * kilépteti a felhasználót
+* Task<List<UserModel>> GetUsers()
+   * kilistázza a felhasználókat
+   * nem ad vissza sensitive adatot 
+* Task EditUser(List<UserModel> users)
+   * a megadott users-eket módosítja
+   * csak akkor változtat, ha történt változás, felülírja az adatbázisban, majd lementi
+* Task<UserModel> GetUser()
+   * visszaadja az aktuálisan belépett felhasználót
+* Task<bool> getRole()
+   * Igazat ad vissza, ha a felhasználó Admin, különben hamisat
+
+### Fájl kezelő komponens
+
+Ennek a komponensnek a segítségével tudunk CAFF fájlokat fel, letölteni, adminisztrátorok törölni, illetve commentálni. A FileService-ben található meg az implementációja.
+
+* Task Upload(UploadModel uploadModel)
+   * IFormFile-t byte tömbé alakítja, és lementi
+* Task<(byte[],string)> Download(int fileId)
+   * visszaadja maga a fájlt
+   * és a nevét
+* Task<List<FileModel>> GetFiles(FileSearchModel fileSearchModel)
+   * kilistázza a fájlokat
+   * név szerint lehet szűrni közöttük(keresni)
+* Task DeleteFile(int fileId)
+   * megadott Id alapján kitörli a fájlt
+* Task Comment(NewCommentModel model)
+   * felvesz egy új kommentet a modelben szereplő Id-hoz
+* Task DeleteComment(int commentId)
+   * „kitörli” a commethez tartozó szöveget
+* Task<FileModel> GetFileDetails(int fileId)
+   * visszaadja a kiválasztott fájlt részletessen
+* Task<List<CommentModel>> GetCommentsForFile(int fileId)
+   * visszaadja az adott fájlhoz a kommenteket
+* Task<List<FileModel>> GetMyFiles()
+   * kilistázza a felhasználó által feltöltött fájlokat
+   
+Az autentikáció JWT-el lett megvalósítva, ez a JSON Web Token. Ez egy nyílt szabvány, mellyel a felek között lehet biztonságosan adatokat küldeni.
+Be lett állítva, hogy ezt használja, ez megtalálható Startup osztályban. A generálása le van írva a „GenerateJwtToken” metódusban. 
+Ez igazából létrehoz egy tokent a belépő felhasználónak, a token-hez hozzáadja a szerepkörét, illetve aláírja, el titkosítja. Ezt a token-t fogjuk elraktározni a felhasználónak miután belépett.
+Ha bármilyen változtatás esik erre a token-re, amit nem a szerver intézett, akkor a token-t el fogja utasítani.
