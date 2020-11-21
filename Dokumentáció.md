@@ -35,7 +35,7 @@ A Configure metódusban adjuk meg a „middleware” csővezetékeket, melyek a 
 
 # Program rétegei
 
-A program n-rétegi architektúrában lett elkézítve:
+A program n-rétegű architektúrában lett elkézítve:
 
 * DAL: Data Access Layer
 * Core
