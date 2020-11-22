@@ -66,6 +66,8 @@ A következő táblák(entitások) lettek megvalósítva (és pár fontosabb osz
    * Text
    * UploadTime (DateTime)
 
+![1. ábra](https://github.com/zsolt888b/Swiss-cheese/blob/master/OnlineStore.Assets/Images/DAL.PNG)
+
 Továbbá a user az IdentityUser-ből származik le, onnan örökölte a fontosabb property-it (username, password, role stb).
 
 Adatbázis séme EntityFramework segítségével valósult meg. A kontextus az OnlineStoreDbContext, IdentityContext-ből származik. Ez be lett adva a Startup osztálbyan, és be lett állítva hogy SQL szervert használjon (szerver a lokális gépen található, elérési uta megtalálható az appsetting.json -ben).
@@ -109,6 +111,8 @@ Háromappelés lett megvalósítva:
 
 Létre lett hozva egy saját osztály, a UserAcces, mellyel a belépett felhasználót tudjuk elérni a http kontextuson keresztül. Mivel Identity-t használtunk ezért a UserManager beépített osztály segítségével szedjük ki és adjuk vissza a belépett felhasználót. A metódus, amivel ez elérhető: GetUser.
 
+![2. ábra](https://github.com/zsolt888b/Swiss-cheese/blob/master/OnlineStore.Assets/Images/UserAccess.PNG)
+
 ### Kiterjesztési eljárások
 
 Ezek arra lettek létrehozva, hogy a már meglévő típusokhoz új metódusokat hozzunk létre. Ezek tisztán statikusak. Extensions mappában találhatók.
@@ -149,6 +153,8 @@ A következő metódusokból áll:
 * Task<bool> getRole()
    * Igazat ad vissza, ha a felhasználó Admin, különben hamisat
 
+![3. ábra](https://github.com/zsolt888b/Swiss-cheese/blob/master/OnlineStore.Assets/Images/UserService.PNG)
+
 ### Fájl kezelő komponens
 
 Ennek a komponensnek a segítségével tudunk CAFF fájlokat fel, letölteni, adminisztrátorok törölni, illetve commentálni. A FileService-ben található meg az implementációja.
@@ -173,6 +179,10 @@ Ennek a komponensnek a segítségével tudunk CAFF fájlokat fel, letölteni, ad
    * visszaadja az adott fájlhoz a kommenteket
 * Task<List<FileModel>> GetMyFiles()
    * kilistázza a felhasználó által feltöltött fájlokat
+
+![4. ábra](https://github.com/zsolt888b/Swiss-cheese/blob/master/OnlineStore.Assets/Images/FileService.PNG)
+
+### Autentikáció
    
 Az autentikáció JWT-el lett megvalósítva, ez a JSON Web Token. Ez egy nyílt szabvány, mellyel a felek között lehet biztonságosan adatokat küldeni.
 Be lett állítva, hogy ezt használja, ez megtalálható Startup osztályban. A generálása le van írva a „GenerateJwtToken” metódusban. 
@@ -204,12 +214,14 @@ Megszorítások:
 * réteges felépítés
 * kiegészíthetőség (opcionális)
 
-Http utasításokat használ fel a klienssel, azaz GET, POST, PUT, DELETE. Továbbá az adatokan JSON-ként továbbítja.  A
- lekéréseket, műveleteket az alkalmazáskontrollerei fogják kiszolgálni, felügyelni.
+Http utasításokat használ fel a klienssel, azaz GET, POST, PUT, DELETE. Továbbá az adatokan JSON-ként továbbítja. 
+A lekéréseket, műveleteket az alkalmazáskontrollerei fogják kiszolgálni, felügyelni.
  
 Két vezérlő lett megvalósítva, egy a felhasználók kezelésére, illetve egy a fájlok kezelésére. 
 Mind a kettő a korábban leírt szolgáltatásokat használja fel. Mindegyik metóduson szerepel attribútumként hogy milyen utasítás (Get,Post…), illetve hogy ki érheti el. 
 Ha nincs az Authorize attribútum fölötte akkor bárki, ha van akkor csak belépett felhasználó, továbbá ezt is lehet szűrni a szerepek megadásával.
+
+![5. ábra](https://github.com/zsolt888b/Swiss-cheese/blob/master/OnlineStore.Assets/Images/Controllers.PNG)
 
 ## Prezentációs réteg
 
@@ -296,9 +308,13 @@ A programunk teszteléséhet unit teszteket készítettünk. Ezeket az xUnit ker
 A teszteléshez létrehoztunk egy ideiglenes adatbázist a memóriában. Felvettünk egy alap felhasználót és leteszteltük a fontosabb metódusait a programunknak. „TestServiceBase” a kiindulási osztályunk, 
 ezt használtuk fel a tesztekhez. Az „AccessMock” segítségével mockoltuk a felhasználó elérést. 
 
+![6. ábra](https://github.com/zsolt888b/Swiss-cheese/blob/master/OnlineStore.Assets/Images/UnitTests.PNG)
+
 Másik módja volt a tesztelésnek az úgynevezett „Swagger”, ennek segítségével láthatjuk, tesztelhetjük a programunk végpontjait. 
 Minden kérést lehet tesztelni. Láthatjuk az összes bemeneti modelt, illetve, hogy milyen választ kapunk a kéréseinkre. 
 Továbbá használtunk Fiddler-t, illetve Postman-t ezek mind hasonlítanak a Swagger-hez.
+
+![7. ábra](https://github.com/zsolt888b/Swiss-cheese/blob/master/OnlineStore.Assets/Images/Swagger.PNG)
 
 # Elindítás
 
